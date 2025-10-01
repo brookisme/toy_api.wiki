@@ -55,7 +55,7 @@ toy_api start --all versioned_remote --out versioned_remote/0.1
 - With --all: Runs in background, use `toy_api stop` to stop servers
 - Debug mode enables Flask reloader which spawns a subprocess
 - If configured port is in use, auto-selects next available port
-- Background servers log to ~/.toy_api/<config_name>.log
+- Background servers log to .toy_api/<config_name>.log (in current directory)
 
 ### `toy_api table`
 
@@ -163,7 +163,7 @@ toy_api stop --all versioned_remote
 
 **Notes:**
 - Only works with servers started using `--all` flag
-- Servers must be tracked in ~/.toy_api/processes.json
+- Servers must be tracked in .toy_api/processes.json (in current directory)
 - Sends SIGTERM to gracefully stop processes
 
 
@@ -183,12 +183,12 @@ Running servers:
   basic
     URL: http://127.0.0.1:5000
     PID: 12345
-    Log: ~/.toy_api/basic.log
+    Log: .toy_api/basic.log
 
   versioned_remote/0.1
     URL: http://127.0.0.1:5200
     PID: 12346
-    Log: ~/.toy_api/versioned_remote_0.1.log
+    Log: .toy_api/versioned_remote_0.1.log
 ```
 
 **Notes:**
