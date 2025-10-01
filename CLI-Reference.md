@@ -13,19 +13,22 @@ toy_api start [CONFIG_NAME] [OPTIONS]
 ```
 
 **Arguments:**
-- `CONFIG_NAME` - Name of config file (without .yaml extension)
+- `CONFIG_NAME` - Name of config file or directory (without .yaml extension)
 
 **Options:**
-- `--port PORT` - Override configured port
+- `--host HOST` - Host to bind to (default: 127.0.0.1)
+- `--port PORT, -p PORT` - Override configured port
 - `--debug` - Enable Flask debug mode (auto-reload on code changes)
+- `--all` - Start all servers in directory (runs in background)
+- `--out CONFIG` - With --all, print output for specific config (default: last)
 
 **Examples:**
 
 ```bash
-# Start with default config
+# Start with default config (foreground)
 toy_api start
 
-# Start specific config
+# Start specific config (foreground)
 toy_api start v2
 
 # Start with custom port
@@ -36,12 +39,23 @@ toy_api start my_api/1.0
 
 # Debug mode (not recommended for production)
 toy_api start dev_api --debug
+
+# Start all servers in toy_api_config/ (background)
+toy_api start --all
+
+# Start all servers in versioned_remote/ (background)
+toy_api start --all versioned_remote
+
+# Start all servers, print output for specific one
+toy_api start --all versioned_remote --out versioned_remote/0.1
 ```
 
 **Notes:**
+- Without --all: Runs in foreground, press Ctrl+C to stop
+- With --all: Runs in background, use `toy_api stop` to stop servers
 - Debug mode enables Flask reloader which spawns a subprocess
 - If configured port is in use, auto-selects next available port
-- Press Ctrl+C to stop the server
+- Background servers log to ~/.toy_api/<config_name>.log
 
 ### `toy_api table`
 
@@ -116,6 +130,71 @@ toy_api tables --force
 - Generates each table to `tables/<table_name>.parquet`
 - Skips files that already exist (unless `--force`)
 - Shows progress for each table
+
+### `toy_api stop`
+
+Stop running toy API server(s).
+
+```bash
+toy_api stop [CONFIG_NAME] [OPTIONS]
+```
+
+**Arguments:**
+- `CONFIG_NAME` - Name of config to stop (e.g., basic, versioned_remote/0.1)
+
+**Options:**
+- `--all` - Stop all running servers (or all matching a prefix)
+
+**Examples:**
+
+```bash
+# Stop specific server
+toy_api stop basic
+
+# Stop versioned server
+toy_api stop versioned_remote/0.1
+
+# Stop all running servers
+toy_api stop --all
+
+# Stop all servers matching prefix
+toy_api stop --all versioned_remote
+```
+
+**Notes:**
+- Only works with servers started using `--all` flag
+- Servers must be tracked in ~/.toy_api/processes.json
+- Sends SIGTERM to gracefully stop processes
+
+
+### `toy_api ps`
+
+List running toy API servers.
+
+```bash
+toy_api ps
+```
+
+**Example Output:**
+
+```bash
+Running servers:
+
+  basic
+    URL: http://127.0.0.1:5000
+    PID: 12345
+    Log: ~/.toy_api/basic.log
+
+  versioned_remote/0.1
+    URL: http://127.0.0.1:5200
+    PID: 12346
+    Log: ~/.toy_api/versioned_remote_0.1.log
+```
+
+**Notes:**
+- Shows only servers started with `--all` flag
+- Automatically cleans up stale entries (processes that exited)
+
 
 ### `toy_api init`
 
@@ -236,9 +315,14 @@ head tables/users.parquet
 ### Integration Testing
 
 ```bash
-# Start multiple APIs
-toy_api start mock_v1 --port 5000 &
-toy_api start mock_v2 --port 5001 &
+# Start multiple APIs in background
+toy_api start --all
+
+# Or start specific ones
+toy_api start --all versioned_remote
+
+# Check running servers
+toy_api ps
 
 # Generate test data
 toy_api tables
@@ -247,7 +331,7 @@ toy_api tables
 pytest tests/
 
 # Cleanup
-killall python  # or use process management
+toy_api stop --all
 ```
 
 ## Tips
