@@ -6,9 +6,9 @@ How Toy API finds and loads configuration files.
 
 Toy API searches for configurations in this order (highest to lowest priority):
 
-1. **Local project directory**: `toy_api_config/<config_name>.yaml`
-2. **Current directory**: `config/<config_name>.yaml`
-3. **Package defaults**: `toy_api/config/<config_name>.yaml`
+1. **Local project directory**: `toy_api_config/apis/<config_name>.yaml`
+2. **Current directory**: `config/apis/<config_name>.yaml`
+3. **Package defaults**: `toy_api/config/apis/<config_name>.yaml`
 
 The first match found is used.
 
@@ -21,23 +21,26 @@ Create `toy_api_config/` in your project root:
 ```
 my_project/
 ├── toy_api_config/
-│   ├── my_api.yaml
-│   ├── test_api.yaml
-│   ├── versioned_api/
-│   │   ├── 0.1.yaml
-│   │   ├── 0.2.yaml
-│   │   └── 1.2.yaml
-│   └── databases/
-│       ├── users.yaml
-│       └── posts.yaml
+│   ├── apis/
+│   │   ├── my_api.yaml
+│   │   ├── test_api.yaml
+│   │   └── versioned_api/
+│   │       ├── 0.1.yaml
+│   │       ├── 0.2.yaml
+│   │       └── 1.2.yaml
+│   ├── databases/
+│   │   ├── users.yaml
+│   │   └── posts.yaml
+│   └── objects/
+│       └── custom.yaml
 └── ...
 ```
 
 Usage:
 ```bash
-toy-api start my_api          # Uses toy_api_config/my_api.yaml
+toy-api start my_api          # Uses toy_api_config/apis/my_api.yaml
 toy-api database users        # Uses toy_api_config/databases/users.yaml
-toy-api start versioned_api/1.2  # Uses toy_api_config/versioned_api/1.2.yaml
+toy-api start versioned_api/1.2  # Uses toy_api_config/apis/versioned_api/1.2.yaml
 ```
 
 ### Current Directory Configs
@@ -45,16 +48,19 @@ toy-api start versioned_api/1.2  # Uses toy_api_config/versioned_api/1.2.yaml
 ```
 current_dir/
 ├── config/
-│   ├── v1.yaml
-│   ├── v2.yaml
-│   └── databases/
-│       └── simple.yaml
+│   ├── apis/
+│   │   ├── v1.yaml
+│   │   └── v2.yaml
+│   ├── databases/
+│   │   └── simple.yaml
+│   └── objects/
+│       └── core.yaml
 └── ...
 ```
 
 Usage:
 ```bash
-toy-api start v1          # Uses config/v1.yaml
+toy-api start v1          # Uses config/apis/v1.yaml
 toy-api database simple   # Uses config/databases/simple.yaml
 ```
 
@@ -65,14 +71,17 @@ Built-in configs shipped with Toy API:
 ```
 toy_api/
 └── config/
-    ├── v1.yaml
-    ├── v2.yaml
-    ├── v3.yaml
-    ├── v4.yaml
-    └── databases/
-        ├── simple.yaml
-        ├── complex.yaml
-        └── db1.yaml
+    ├── apis/
+    │   ├── v1.yaml
+    │   ├── v2.yaml
+    │   ├── v3.yaml
+    │   └── v4.yaml
+    ├── databases/
+    │   ├── simple.yaml
+    │   ├── complex.yaml
+    │   └── db1.yaml
+    └── objects/
+        └── core.yaml
 ```
 
 These are always available as fallbacks.
@@ -81,7 +90,7 @@ These are always available as fallbacks.
 
 Override package defaults by creating local configs with the same name:
 
-**Package default** (`toy_api/config/v1.yaml`):
+**Package default** (`toy_api/config/apis/v1.yaml`):
 ```yaml
 name: toy-api-v1
 port: 1234
@@ -91,7 +100,7 @@ routes:
     response: "user_list"
 ```
 
-**Local override** (`toy_api_config/v1.yaml`):
+**Local override** (`toy_api_config/apis/v1.yaml`):
 ```yaml
 name: my-custom-api
 port: 5000
@@ -119,15 +128,22 @@ toy-api init
 This creates:
 ```
 toy_api_config/
-├── .gitkeep
-└── databases/
+├── apis/
+│   └── example.yaml
+├── databases/
+│   └── .gitkeep
+└── objects/
     └── .gitkeep
 ```
 
 Then add your own configs:
 ```bash
-cp toy_api/config/v1.yaml toy_api_config/my_api.yaml
-# Edit my_api.yaml
+# Edit the example API config
+vim toy_api_config/apis/example.yaml
+
+# Or create a new one
+cp toy_api/config/apis/v1.yaml toy_api_config/apis/my_api.yaml
+vim toy_api_config/apis/my_api.yaml
 toy-api start my_api
 ```
 
@@ -137,10 +153,11 @@ Support versioning by creating subdirectories:
 
 ```
 toy_api_config/
-├── my_api/
-│   ├── 0.1.yaml
-│   ├── 0.2.yaml
-│   └── 1.0.yaml
+├── apis/
+│   └── my_api/
+│       ├── 0.1.yaml
+│       ├── 0.2.yaml
+│       └── 1.0.yaml
 └── databases/
     └── user_db/
         ├── 0.1.yaml
@@ -211,7 +228,7 @@ mkdir my_project && cd my_project
 toy-api init
 
 # Create API config
-cat > toy_api_config/dev_api.yaml <<EOF
+cat > toy_api_config/apis/dev_api.yaml <<EOF
 name: dev-api
 port: 3000
 routes:
@@ -231,16 +248,19 @@ Common structure for integration testing with API Box:
 ```
 integration_tests/
 ├── toy_api_config/
-│   ├── basic.yaml
-│   ├── versioned_remote/
-│   │   ├── 0.1.yaml
-│   │   ├── 0.2.yaml
-│   │   └── 1.2.yaml
-│   └── databases/
-│       ├── test_db.yaml
-│       └── versioned_db/
-│           ├── 0.1.yaml
-│           └── 1.2.yaml
+│   ├── apis/
+│   │   ├── basic.yaml
+│   │   └── versioned_remote/
+│   │       ├── 0.1.yaml
+│   │       ├── 0.2.yaml
+│   │       └── 1.2.yaml
+│   ├── databases/
+│   │   ├── test_db.yaml
+│   │   └── versioned_db/
+│   │       ├── 0.1.yaml
+│   │       └── 1.2.yaml
+│   └── objects/
+│       └── custom.yaml
 ├── api_box_config/
 │   └── ...
 └── tests/
@@ -270,11 +290,14 @@ Different configs for different environments:
 ```
 my_project/
 ├── toy_api_config/          # Development (default)
-│   └── dev_api.yaml
+│   └── apis/
+│       └── dev_api.yaml
 ├── toy_api_config_staging/  # Staging
-│   └── staging_api.yaml
+│   └── apis/
+│       └── staging_api.yaml
 └── toy_api_config_prod/     # Production
-    └── prod_api.yaml
+    └── apis/
+        └── prod_api.yaml
 ```
 
 Usage:
@@ -288,7 +311,7 @@ cd my_project/toy_api_config_staging
 toy-api start staging_api
 
 # Or copy config to toy_api_config/
-cp toy_api_config_staging/staging_api.yaml toy_api_config/
+cp toy_api_config_staging/apis/staging_api.yaml toy_api_config/apis/
 toy-api start staging_api
 ```
 

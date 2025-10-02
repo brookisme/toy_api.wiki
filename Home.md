@@ -72,7 +72,7 @@ pip install toy-api
 toy-api init
 
 # Create API config
-cat > toy_api_config/my_api.yaml <<EOF
+cat > toy_api_config/apis/my_api.yaml <<EOF
 name: my-test-api
 port: 3000
 routes:
@@ -157,10 +157,11 @@ Create versioned configurations:
 
 ```
 toy_api_config/
-└── my_api/
-    ├── 0.1.yaml
-    ├── 0.2.yaml
-    └── 1.2.yaml
+└── apis/
+    └── my_api/
+        ├── 0.1.yaml
+        ├── 0.2.yaml
+        └── 1.2.yaml
 ```
 
 Start specific version:

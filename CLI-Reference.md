@@ -40,7 +40,7 @@ toy-api start my_api/1.0
 # Debug mode (not recommended for production)
 toy-api start dev_api --debug
 
-# Start all servers in toy_api_config/ (background)
+# Start all servers in toy_api_config/apis/ (background)
 toy-api start --all
 
 # Start all servers in versioned_remote/ (background)
@@ -185,8 +185,10 @@ toy-api init
 
 **What it does:**
 - Creates `toy_api_config/` directory in current location
+- Creates `toy_api_config/apis/` subdirectory
 - Creates `toy_api_config/databases/` subdirectory
-- Adds `.gitkeep` files to preserve directories in git
+- Creates `toy_api_config/objects/` subdirectory
+- Copies example.yaml to apis/ directory
 
 **Example:**
 
@@ -196,8 +198,11 @@ toy-api init
 
 # Directory structure created:
 # toy_api_config/
-# ├── .gitkeep
-# └── databases/
+# ├── apis/
+# │   └── example.yaml
+# ├── databases/
+# │   └── .gitkeep
+# └── objects/
 #     └── .gitkeep
 ```
 
@@ -271,9 +276,9 @@ Currently no environment variables are supported. All configuration is file-base
 
 Commands search for configs in order:
 
-1. `toy_api_config/<name>.yaml` (local project)
-2. `config/<name>.yaml` (current directory)
-3. Package defaults (built-in configs)
+1. `toy_api_config/apis/<name>.yaml` (local project)
+2. `config/apis/<name>.yaml` (current directory)
+3. Package defaults (built-in configs in `config/apis/`)
 
 See [Configuration Discovery](Configuration-Discovery) for details.
 
@@ -284,10 +289,12 @@ See [Configuration Discovery](Configuration-Discovery) for details.
 ```bash
 # Setup
 toy-api init
-cp config/v1.yaml toy_api_config/my_api.yaml
+
+# Use the example config or create new one
+cp config/apis/v1.yaml toy_api_config/apis/my_api.yaml
 
 # Edit config
-vim toy_api_config/my_api.yaml
+vim toy_api_config/apis/my_api.yaml
 
 # Start API
 toy-api start my_api --port 3000
