@@ -85,6 +85,57 @@ routes:
 
 Parameters are automatically passed to response generators.
 
+### Object-Based Responses (NEW!)
+
+Use object definitions for API responses:
+
+```yaml
+routes:
+  - route: "/users/{{user_id}}"
+    methods: ["GET"]
+    response: "core.user"  # Use built-in user object
+
+  - route: "/posts/{{post_id}}"
+    methods: ["GET"]
+    response: "core.post"  # Use built-in post object
+
+  - route: "/premium/users/{{user_id}}"
+    methods: ["GET"]
+    response: "custom.premium_user"  # Use custom object
+```
+
+**Built-in objects** (from `config/objects/core.yaml`):
+- `core.user` - Basic user data
+- `core.user_profile` - Extended user profile
+- `core.user_permissions` - User permissions
+- `core.post` - Blog post data
+- `core.health_check` - Health check response
+- `core.api_info` - API metadata
+
+**Custom objects** from `toy_api_config/objects/*.yaml`:
+```yaml
+# toy_api_config/objects/custom.yaml
+premium_user:
+  user_id: UNIQUE[int]
+  name: NAME
+  email: str
+  subscription_tier: CHOOSE[[premium, enterprise]]
+  credits: int
+```
+
+Then reference in API:
+```yaml
+routes:
+  - route: "/premium/{{user_id}}"
+    response: "custom.premium_user"
+```
+
+**Benefits**:
+- Same objects used in tables and API responses
+- Consistent data structure
+- Override with URL parameters (e.g., `user_id` from route)
+- Fallback to legacy response types for compatibility
+
 ## Multiple HTTP Methods
 
 Define multiple methods per route:
