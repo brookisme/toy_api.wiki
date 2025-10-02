@@ -119,6 +119,105 @@ tables:
     title: str
 ```
 
+## Object-Based Data Generation (NEW!)
+
+Define reusable object templates for cleaner, more maintainable configurations.
+
+### Defining Objects
+
+Create object definitions in `config/objects/` or `toy_api_config/objects/`:
+
+```yaml
+# config/objects/my_objects.yaml
+user:
+  user_id: UNIQUE[int]
+  name: NAME
+  email: str
+  username: str
+  active: bool
+
+premium_user:
+  user_id: UNIQUE[int]
+  name: NAME
+  email: str
+  subscription_tier: CHOOSE[[basic, premium, enterprise]]
+  credits: int
+  joined_date: DATE
+```
+
+### Using Objects in Tables
+
+Reference objects with the `object` key:
+
+```yaml
+tables:
+  # Basic object reference
+  users[[10]]:
+    object: "my_objects.user"
+
+  # Object with field override
+  users_with_region[[10]]:
+    object: "my_objects.user"
+    user_id: [[shared_user_id]]  # Override to use shared data
+
+  # Object with field extension
+  premium_users[[5]]:
+    object: "my_objects.premium_user"
+    referral_code: UNIQUE[str]     # Add new field
+    region: LOCATION                # Add another field
+```
+
+### Built-in Core Objects
+
+Toy API includes built-in objects in `config/objects/core.yaml`:
+
+| Object | Description |
+|--------|-------------|
+| `core.user` | Basic user (id, name, email, username, active) |
+| `core.user_profile` | Extended profile (bio, location, followers, etc.) |
+| `core.user_permissions` | User permissions and role |
+| `core.user_settings` | User preferences (theme, language, etc.) |
+| `core.post` | Blog post (title, content, tags, etc.) |
+| `core.admin` | Admin user with elevated permissions |
+| `core.health_check` | Health check response |
+
+### Example with Objects
+
+```yaml
+config:
+  NB_USERS: 10
+  NB_POSTS: 30
+
+shared:
+  user_id[[NB_USERS]]: UNIQUE[int]
+
+tables:
+  # Use built-in core.user object
+  users[[NB_USERS]]:
+    object: "core.user"
+    user_id: [[user_id]]  # Override with shared ID
+
+  # Use built-in core.post object with extension
+  posts[[NB_POSTS]]:
+    object: "core.post"
+    author_id: CHOOSE[[user_id]]  # Add author reference
+    created_date: DATE             # Add creation date
+
+  # Old explicit syntax still works!
+  user_permissions:
+    user_id: [[user_id]]
+    permission_name: PERMISSION
+    granted_date: DATE
+```
+
+### Benefits
+
+- **DRY Principle**: Define once, use everywhere
+- **Consistency**: Same structure across tables and APIs
+- **Maintainability**: Update object definition, all usages updated
+- **Flexibility**: Override or extend as needed
+- **Backward Compatible**: Old syntax still works perfectly
+
 ## Complete Example
 
 ```yaml
