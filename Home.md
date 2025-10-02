@@ -105,11 +105,14 @@ tables:
     active: bool
 EOF
 
-# Generate Parquet file
+# Generate Parquet files (outputs to databases/users/)
 toy-api database users
 
 # Or as CSV
 toy-api database users --type csv
+
+# Or generate all databases
+toy-api database --all
 ```
 
 ### Background Server Management
@@ -136,9 +139,8 @@ toy-api stop --all
 # Start all test APIs
 toy-api start --all
 
-# Generate test databases
-toy-api database test_db
-toy-api database versioned_db/1.2
+# Generate all test databases
+toy-api database --all
 
 # Run your test suite
 pytest tests/

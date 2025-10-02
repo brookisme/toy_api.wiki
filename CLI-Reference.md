@@ -62,35 +62,45 @@ toy-api start --all versioned_remote --out versioned_remote/0.1
 Generate database tables from configuration.
 
 ```bash
-toy-api database CONFIG_NAME [OPTIONS]
+toy-api database [CONFIG_NAME] [OPTIONS]
 ```
 
 **Arguments:**
-- `CONFIG_NAME` - Name of database config (from `toy_api_config/databases/` or `config/databases/`)
+- `CONFIG_NAME` - Name of database config (e.g., `test_db` or `versioned_db/1.2`)
 
 **Options:**
-- `--dest PATH` - Output directory (default: `tables/`)
+- `--dest PATH` - Output directory (default: `databases/<config_path>/`)
 - `--type FORMAT` - Output format: `parquet`, `csv`, `json`, `ld-json` (default: `parquet`)
 - `--tables TABLES` - Comma-separated list of specific tables to generate
 - `--force` - Overwrite existing files without prompting
+- `--all` - Generate all database configs
 
 **Examples:**
 
 ```bash
-# Generate all tables to tables/ directory as Parquet
-toy-api database db1
+# Generate single database to databases/test_db/ as Parquet
+toy-api database test_db
+
+# Generate versioned database
+toy-api database versioned_db/1.2
 
 # Custom destination directory
-toy-api database simple --dest my_data/
+toy-api database test_db --dest my_data/
 
 # Generate as CSV
-toy-api database complex --type csv
+toy-api database test_db --type csv
 
 # Generate specific tables only
-toy-api database db1 --tables users,permissions
+toy-api database test_db --tables users,permissions
 
 # Force overwrite
-toy-api database db1 --force
+toy-api database test_db --force
+
+# Generate all databases
+toy-api database --all
+
+# Generate all versions of versioned_db
+toy-api database --all versioned_db
 ```
 
 **Output Formats:**
@@ -290,13 +300,17 @@ curl http://localhost:3000/users
 
 ```bash
 # Generate test database
-toy-api database db1
+toy-api database test_db
 
 # Generate as CSV
-toy-api database db1 --type csv --dest data/
+toy-api database test_db --type csv --dest data/
+
+# Generate all databases
+toy-api database --all
 
 # Verify output
-ls tables/
+ls databases/
+ls databases/test_db/
 ```
 
 ### Integration Testing
@@ -308,9 +322,12 @@ toy-api start --all
 # Check running servers
 toy-api ps
 
-# Generate test data
-toy-api database test_db
-toy-api database versioned_db/1.2
+# Generate all test databases
+toy-api database --all
+
+# Or generate specific databases
+# toy-api database test_db
+# toy-api database versioned_db/1.2
 
 # Run tests
 pytest tests/
