@@ -4,12 +4,12 @@ Complete command-line interface reference for Toy API.
 
 ## Commands
 
-### `toy_api start`
+### `toy-api start`
 
 Start an API server from a configuration file.
 
 ```bash
-toy_api start [CONFIG_NAME] [OPTIONS]
+toy-api start [CONFIG_NAME] [OPTIONS]
 ```
 
 **Arguments:**
@@ -26,73 +26,71 @@ toy_api start [CONFIG_NAME] [OPTIONS]
 
 ```bash
 # Start with default config (foreground)
-toy_api start
+toy-api start
 
 # Start specific config (foreground)
-toy_api start v2
+toy-api start v2
 
 # Start with custom port
-toy_api start v3 --port 5000
+toy-api start v3 --port 5000
 
 # Start versioned config
-toy_api start my_api/1.0
+toy-api start my_api/1.0
 
 # Debug mode (not recommended for production)
-toy_api start dev_api --debug
+toy-api start dev_api --debug
 
 # Start all servers in toy_api_config/ (background)
-toy_api start --all
+toy-api start --all
 
 # Start all servers in versioned_remote/ (background)
-toy_api start --all versioned_remote
+toy-api start --all versioned_remote
 
 # Start all servers, print output for specific one
-toy_api start --all versioned_remote --out versioned_remote/0.1
+toy-api start --all versioned_remote --out versioned_remote/0.1
 ```
 
 **Notes:**
 - Without --all: Runs in foreground, press Ctrl+C to stop
-- With --all: Runs in background, use `toy_api stop` to stop servers
+- With --all: Runs in background, use `toy-api stop` to stop servers
 - Debug mode enables Flask reloader which spawns a subprocess
 - If configured port is in use, auto-selects next available port
 - Background servers log to .toy_api/<config_name>.log (in current directory)
 
-### `toy_api table`
+### `toy-api database`
 
-Generate a single table from configuration.
+Generate database tables from configuration.
 
 ```bash
-toy_api table CONFIG_NAME [OPTIONS]
+toy-api database CONFIG_NAME [OPTIONS]
 ```
 
 **Arguments:**
-- `CONFIG_NAME` - Name of database config (from `config/databases/`)
+- `CONFIG_NAME` - Name of database config (from `toy_api_config/databases/` or `config/databases/`)
 
 **Options:**
-- `--dest PATH` - Output file path (default: `tables/<name>.parquet`)
+- `--dest PATH` - Output directory (default: `tables/`)
 - `--type FORMAT` - Output format: `parquet`, `csv`, `json`, `ld-json` (default: `parquet`)
+- `--tables TABLES` - Comma-separated list of specific tables to generate
 - `--force` - Overwrite existing files without prompting
 
 **Examples:**
 
 ```bash
-# Generate default Parquet file
-toy_api table db1
+# Generate all tables to tables/ directory as Parquet
+toy-api database db1
 
-# Custom destination
-toy_api table simple --dest my_data/users.parquet
+# Custom destination directory
+toy-api database simple --dest my_data/
 
 # Generate as CSV
-toy_api table complex --type csv --dest output.csv
+toy-api database complex --type csv
 
-# Generate as JSON
-toy_api table db1 --type json
-
-# Line-delimited JSON
-toy_api table db1 --type ld-json
+# Generate specific tables only
+toy-api database db1 --tables users,permissions
 
 # Force overwrite
-toy_api table db1 --force
+toy-api database db1 --force
 ```
 
 **Output Formats:**
@@ -104,39 +102,12 @@ toy_api table db1 --force
 | `json` | `.json` | JSON array of objects |
 | `ld-json` | `.jsonl` | Line-delimited JSON (one object per line) |
 
-### `toy_api tables`
-
-Generate all tables defined in local database configs.
-
-```bash
-toy_api tables [OPTIONS]
-```
-
-**Options:**
-- `--force` - Overwrite existing files without prompting
-
-**Examples:**
-
-```bash
-# Generate all tables in toy_api_config/databases/
-toy_api tables
-
-# Force overwrite all
-toy_api tables --force
-```
-
-**Behavior:**
-- Scans `toy_api_config/databases/` for all `.yaml` files
-- Generates each table to `tables/<table_name>.parquet`
-- Skips files that already exist (unless `--force`)
-- Shows progress for each table
-
-### `toy_api stop`
+### `toy-api stop`
 
 Stop running toy API server(s).
 
 ```bash
-toy_api stop [CONFIG_NAME] [OPTIONS]
+toy-api stop [CONFIG_NAME] [OPTIONS]
 ```
 
 **Arguments:**
@@ -149,16 +120,16 @@ toy_api stop [CONFIG_NAME] [OPTIONS]
 
 ```bash
 # Stop specific server
-toy_api stop basic
+toy-api stop basic
 
 # Stop versioned server
-toy_api stop versioned_remote/0.1
+toy-api stop versioned_remote/0.1
 
 # Stop all running servers
-toy_api stop --all
+toy-api stop --all
 
 # Stop all servers matching prefix
-toy_api stop --all versioned_remote
+toy-api stop --all versioned_remote
 ```
 
 **Notes:**
@@ -166,13 +137,12 @@ toy_api stop --all versioned_remote
 - Servers must be tracked in .toy_api/processes.json (in current directory)
 - Sends SIGTERM to gracefully stop processes
 
-
-### `toy_api ps`
+### `toy-api ps`
 
 List running toy API servers.
 
 ```bash
-toy_api ps
+toy-api ps
 ```
 
 **Example Output:**
@@ -195,13 +165,12 @@ Running servers:
 - Shows only servers started with `--all` flag
 - Automatically cleans up stale entries (processes that exited)
 
-
-### `toy_api init`
+### `toy-api init`
 
 Initialize local configuration directory.
 
 ```bash
-toy_api init
+toy-api init
 ```
 
 **What it does:**
@@ -213,7 +182,7 @@ toy_api init
 
 ```bash
 cd my_project
-toy_api init
+toy-api init
 
 # Directory structure created:
 # toy_api_config/
@@ -222,23 +191,43 @@ toy_api init
 #     └── .gitkeep
 ```
 
-### `toy_api list` (Planned)
+### `toy-api list`
 
 List available configurations.
 
 ```bash
-toy_api list [--type TYPE]
+toy-api list
 ```
 
-This command is planned for future releases.
+**Example Output:**
 
-### `toy_api` (no command)
+```
+Available API Configurations:
+  basic (local)
+  versioned_remote/0.1 (local)
+  versioned_remote/0.2 (local)
+  versioned_remote/1.2 (local)
+  v1 (package)
+  v2 (package)
+  v3 (package)
+  v4 (package)
+
+Available Database Configurations:
+  test_db (local)
+  versioned_db/0.1 (local)
+  versioned_db/1.2 (local)
+  simple (package)
+  complex (package)
+  db1 (package)
+```
+
+### `toy-api` (no command)
 
 Show help and available commands.
 
 ```bash
-toy_api
-toy_api --help
+toy-api
+toy-api --help
 ```
 
 ## Global Options
@@ -251,9 +240,9 @@ These options work with any command:
 **Examples:**
 
 ```bash
-toy_api --version
-toy_api start --help
-toy_api table --help
+toy-api --version
+toy-api start --help
+toy-api database --help
 ```
 
 ## Exit Codes
@@ -284,14 +273,14 @@ See [Configuration Discovery](Configuration-Discovery) for details.
 
 ```bash
 # Setup
-toy_api init
+toy-api init
 cp config/v1.yaml toy_api_config/my_api.yaml
 
 # Edit config
 vim toy_api_config/my_api.yaml
 
 # Start API
-toy_api start my_api --port 3000
+toy-api start my_api --port 3000
 
 # In another terminal
 curl http://localhost:3000/users
@@ -300,38 +289,57 @@ curl http://localhost:3000/users
 ### Data Generation
 
 ```bash
-# Generate test data
-toy_api table db1
-toy_api table db1 --type csv --dest data.csv
+# Generate test database
+toy-api database db1
 
-# Generate all local databases
-toy_api tables --force
+# Generate as CSV
+toy-api database db1 --type csv --dest data/
 
 # Verify output
 ls tables/
-head tables/users.parquet
 ```
 
 ### Integration Testing
 
 ```bash
 # Start multiple APIs in background
-toy_api start --all
-
-# Or start specific ones
-toy_api start --all versioned_remote
+toy-api start --all
 
 # Check running servers
-toy_api ps
+toy-api ps
 
 # Generate test data
-toy_api tables
+toy-api database test_db
+toy-api database versioned_db/1.2
 
 # Run tests
 pytest tests/
 
 # Cleanup
-toy_api stop --all
+toy-api stop --all
+```
+
+### Managing Background Servers
+
+```bash
+# Start all servers
+toy-api start --all
+
+# List running servers
+toy-api ps
+
+# Check logs
+tail -f .toy_api/basic.log
+tail -f .toy_api/versioned_remote_0.1.log
+
+# Stop specific server
+toy-api stop basic
+
+# Stop all servers with prefix
+toy-api stop --all versioned_remote
+
+# Stop everything
+toy-api stop --all
 ```
 
 ## Tips
@@ -340,9 +348,12 @@ toy_api stop --all
 2. **Debug mode**: Use `--debug` for development, but avoid in production (spawns subprocess)
 3. **Force flag**: Use `--force` carefully as it overwrites files without confirmation
 4. **Config organization**: Use `toy_api_config/` for project-specific configs
+5. **Background processes**: Check `.toy_api/` directory for logs and process tracking
+6. **Versioned configs**: Use subdirectories like `my_api/0.1.yaml` for versioned APIs
 
 ## See Also
 
 - [API Configuration](API-Configuration) - API server configuration
 - [Table Generation Syntax](Table-Generation-Syntax) - Database configuration
 - [Configuration Discovery](Configuration-Discovery) - How configs are found
+- [Main README](https://github.com/yourusername/toy_api) - Quick start guide

@@ -20,7 +20,7 @@ routes:
     methods: ["GET"]
     response: "user_list"
 
-  - route: "/users/<user_id>"
+  - route: "/users/{{user_id}}"
     methods: ["GET"]
     response: "user_detail"
 ```
@@ -38,10 +38,10 @@ port: 5000
 ### Command Line Override
 
 ```bash
-toy_api start my_config --port 8080
+toy-api start my_config --port 8080
 ```
 
-### Auto-selection
+### Auto-Selection
 
 If the configured port is in use, Toy API automatically selects the next available port:
 
@@ -74,11 +74,11 @@ Available built-in response generators:
 
 ### Route Parameters
 
-Use angle brackets for URL parameters:
+Use double curly braces for URL parameters:
 
 ```yaml
 routes:
-  - route: "/users/<user_id>"
+  - route: "/users/{{user_id}}"
     methods: ["GET"]
     response: "user_detail"
 ```
@@ -91,7 +91,7 @@ Define multiple methods per route:
 
 ```yaml
 routes:
-  - route: "/users/<user_id>"
+  - route: "/users/{{user_id}}"
     methods: ["GET", "PUT", "DELETE"]
     response: "user_detail"
 ```
@@ -128,7 +128,7 @@ Response generators can use route parameters:
 
 ```yaml
 routes:
-  - route: "/users/<user_id>/posts"
+  - route: "/users/{{user_id}}/posts"
     methods: ["GET"]
     response: "user_posts"  # Automatically receives user_id
 ```
@@ -139,6 +139,24 @@ The response will include the parameter:
   "user_id": "123",
   "posts": [...]
 }
+```
+
+## Versioned APIs
+
+Support multiple API versions using subdirectories:
+
+```
+toy_api_config/
+└── my_api/
+    ├── 0.1.yaml
+    ├── 0.2.yaml
+    └── 1.2.yaml
+```
+
+Start specific version:
+```bash
+toy-api start my_api/0.1
+toy-api start my_api/1.2
 ```
 
 ## Complete Example
@@ -160,15 +178,15 @@ routes:
     methods: ["GET", "POST"]
     response: "user_list"
 
-  - route: "/users/<user_id>"
+  - route: "/users/{{user_id}}"
     methods: ["GET", "PUT", "DELETE"]
     response: "user_detail"
 
-  - route: "/users/<user_id>/profile"
+  - route: "/users/{{user_id}}/profile"
     methods: ["GET"]
     response: "user_profile"
 
-  - route: "/users/<user_id>/permissions"
+  - route: "/users/{{user_id}}/permissions"
     methods: ["GET"]
     response: "user_permissions"
 
@@ -177,7 +195,7 @@ routes:
     methods: ["GET"]
     response: "post_list"
 
-  - route: "/posts/<post_id>"
+  - route: "/posts/{{post_id}}"
     methods: ["GET"]
     response: "post_detail"
 
@@ -198,3 +216,4 @@ routes:
 
 - [Configuration Discovery](Configuration-Discovery) - How Toy API finds configs
 - [CLI Reference](CLI-Reference) - Command-line options
+- [Main README](https://github.com/yourusername/toy_api) - Quick start guide

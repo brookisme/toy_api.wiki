@@ -4,7 +4,7 @@ Complete documentation for Toy API - configurable test API servers and dummy dat
 
 ## Quick Links
 
-- [GitHub Repository](https://github.com/yourusername/toy_api)
+- [Main README](https://github.com/yourusername/toy_api) - Quick start and overview
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 
@@ -23,16 +23,17 @@ Complete documentation for Toy API - configurable test API servers and dummy dat
 
 #### API Servers
 - **[API Configuration](API-Configuration)** - Learn how to define routes, methods, and responses
+  - Route syntax: use `{{variable}}` for URL parameters
   - Port management and auto-selection
   - Built-in response types
   - Custom static and dynamic responses
-  - Route parameters
+  - Versioned API support
 
 #### Data Generation
 - **[Table Generation Syntax](Table-Generation-Syntax)** - Master the table generation DSL
   - Data types and verbs (UNIQUE, CHOOSE)
   - Constants for realistic data (NAME, JOB, LOCATION, etc.)
-  - Shared data across tables
+  - Shared data across tables using `[[reference]]`
   - Config variables for reuse
 
 #### Configuration
@@ -44,37 +45,31 @@ Complete documentation for Toy API - configurable test API servers and dummy dat
 
 #### Command Line
 - **[CLI Reference](CLI-Reference)** - Complete CLI documentation
-  - `start` - Run API servers
-  - `table` - Generate single tables
-  - `tables` - Generate all tables
+  - `start` - Run API servers (foreground or background with `--all`)
+  - `database` - Generate database tables
+  - `stop` / `ps` - Manage background servers
+  - `list` - List available configurations
   - `init` - Initialize local config directory
 
 ## Installation
 
+Using pixi (recommended):
 ```bash
-pip install toy_api
+pixi add toy-api
+```
+
+Using pip:
+```bash
+pip install toy-api
 ```
 
 ## Quick Start
 
-```bash
-# Start API server
-toy_api start
-
-# Generate dummy data
-toy_api table db1
-
-# Initialize project configs
-toy_api init
-```
-
-## Common Tasks
-
-### Create a Test API
+### Create and Start a Test API
 
 ```bash
-# Initialize config directory
-toy_api init
+# Initialize configuration
+toy-api init
 
 # Create API config
 cat > toy_api_config/my_api.yaml <<EOF
@@ -84,10 +79,17 @@ routes:
   - route: "/users"
     methods: ["GET"]
     response: "user_list"
+  - route: "/users/{{user_id}}"
+    methods: ["GET"]
+    response: "user_detail"
 EOF
 
 # Start server
-toy_api start my_api
+toy-api start my_api
+
+# Test it
+curl http://localhost:3000/users
+curl http://localhost:3000/users/123
 ```
 
 ### Generate Test Data
@@ -96,7 +98,7 @@ toy_api start my_api
 # Create database config
 cat > toy_api_config/databases/users.yaml <<EOF
 tables:
-  users[100]:
+  users[[100]]:
     id: UNIQUE[int]
     name: NAME
     email: str
@@ -104,15 +106,83 @@ tables:
 EOF
 
 # Generate Parquet file
-toy_api table users
+toy-api database users
 
 # Or as CSV
-toy_api table users --type csv
+toy-api database users --type csv
 ```
+
+### Background Server Management
+
+```bash
+# Start all configured servers in background
+toy-api start --all
+
+# List running servers
+toy-api ps
+
+# Stop specific server
+toy-api stop my_api
+
+# Stop all servers
+toy-api stop --all
+```
+
+## Common Tasks
 
 ### Integration Testing
 
+```bash
+# Start all test APIs
+toy-api start --all
+
+# Generate test databases
+toy-api database test_db
+toy-api database versioned_db/1.2
+
+# Run your test suite
+pytest tests/
+
+# Cleanup
+toy-api stop --all
+```
+
 See [Configuration Discovery](Configuration-Discovery#integration-testing) for complete integration testing patterns.
+
+### Versioned APIs
+
+Create versioned configurations:
+
+```
+toy_api_config/
+└── my_api/
+    ├── 0.1.yaml
+    ├── 0.2.yaml
+    └── 1.2.yaml
+```
+
+Start specific version:
+```bash
+toy-api start my_api/0.1
+toy-api start my_api/1.2
+```
+
+## Architecture
+
+Toy API provides two main capabilities:
+
+1. **Configurable Test Servers** - Flask-based APIs with YAML-defined routes and responses
+2. **Dummy Data Generation** - Generate realistic test data in Parquet, CSV, or JSON formats
+
+Both use the same configuration discovery system and support versioning.
+
+## Use Cases
+
+- **Mock APIs for Testing** - Create realistic test APIs without writing code
+- **Integration Test Fixtures** - Generate consistent test data
+- **Development Environments** - Prototype APIs before building real backends
+- **API Exploration** - Test client code against different response scenarios
+- **Demo and Training** - Quickly spin up example APIs
 
 ## Support
 

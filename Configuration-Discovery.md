@@ -14,7 +14,7 @@ The first match found is used.
 
 ## Directory Structure
 
-### Project-level Configs (Highest Priority)
+### Project-Level Configs (Highest Priority)
 
 Create `toy_api_config/` in your project root:
 
@@ -23,6 +23,10 @@ my_project/
 ├── toy_api_config/
 │   ├── my_api.yaml
 │   ├── test_api.yaml
+│   ├── versioned_api/
+│   │   ├── 0.1.yaml
+│   │   ├── 0.2.yaml
+│   │   └── 1.2.yaml
 │   └── databases/
 │       ├── users.yaml
 │       └── posts.yaml
@@ -31,7 +35,9 @@ my_project/
 
 Usage:
 ```bash
-toy_api start my_api  # Uses toy_api_config/my_api.yaml
+toy-api start my_api          # Uses toy_api_config/my_api.yaml
+toy-api database users        # Uses toy_api_config/databases/users.yaml
+toy-api start versioned_api/1.2  # Uses toy_api_config/versioned_api/1.2.yaml
 ```
 
 ### Current Directory Configs
@@ -48,8 +54,8 @@ current_dir/
 
 Usage:
 ```bash
-toy_api start v1      # Uses config/v1.yaml
-toy_api table simple  # Uses config/databases/simple.yaml
+toy-api start v1          # Uses config/v1.yaml
+toy-api database simple   # Uses config/databases/simple.yaml
 ```
 
 ### Package Defaults (Lowest Priority)
@@ -99,7 +105,7 @@ routes:
 ```
 
 ```bash
-toy_api start v1  # Uses local override with port 5000
+toy-api start v1  # Uses local override with port 5000
 ```
 
 ## Initializing Local Configs
@@ -107,20 +113,22 @@ toy_api start v1  # Uses local override with port 5000
 Create a local `toy_api_config/` directory:
 
 ```bash
-toy_api init
+toy-api init
 ```
 
 This creates:
 ```
 toy_api_config/
-└── .gitkeep
+├── .gitkeep
+└── databases/
+    └── .gitkeep
 ```
 
 Then add your own configs:
 ```bash
 cp toy_api/config/v1.yaml toy_api_config/my_api.yaml
 # Edit my_api.yaml
-toy_api start my_api
+toy-api start my_api
 ```
 
 ## Versioned Configs
@@ -129,17 +137,24 @@ Support versioning by creating subdirectories:
 
 ```
 toy_api_config/
-└── my_api/
-    ├── 0.1.yaml
-    ├── 0.2.yaml
-    └── 1.0.yaml
+├── my_api/
+│   ├── 0.1.yaml
+│   ├── 0.2.yaml
+│   └── 1.0.yaml
+└── databases/
+    └── user_db/
+        ├── 0.1.yaml
+        └── 1.0.yaml
 ```
 
 Usage:
 ```bash
-toy_api start my_api/0.1    # Version 0.1
-toy_api start my_api/1.0    # Version 1.0
-toy_api start my_api        # Latest version (1.0)
+# Start specific versions
+toy-api start my_api/0.1
+toy-api start my_api/1.0
+
+# Generate from specific database version
+toy-api database user_db/1.0
 ```
 
 ## Config Not Found
@@ -147,7 +162,7 @@ toy_api start my_api        # Latest version (1.0)
 If a config isn't found in any location:
 
 ```bash
-$ toy_api start nonexistent
+$ toy-api start nonexistent
 Error: Configuration 'nonexistent' not found
 ```
 
@@ -156,17 +171,33 @@ Error: Configuration 'nonexistent' not found
 See all available configurations:
 
 ```bash
-toy_api list
+toy-api list
 ```
 
-Output shows configs from all locations with priority indicators.
+Output shows configs from all locations with priority indicators:
+```
+Available API Configurations:
+  basic (local)
+  versioned_remote/0.1 (local)
+  versioned_remote/1.2 (local)
+  v1 (package)
+  v2 (package)
+  v3 (package)
+
+Available Database Configurations:
+  test_db (local)
+  versioned_db/1.2 (local)
+  simple (package)
+  complex (package)
+```
 
 ## Best Practices
 
 1. **Use local configs for projects**: Create `toy_api_config/` for project-specific APIs
-2. **Version your configs**: Commit `toy_api_config/` to version control
+2. **Version control configs**: Commit `toy_api_config/` to version control
 3. **Override defaults**: Copy and modify package defaults rather than editing them directly
-4. **Organize by purpose**: Use subdirectories like `databases/` and `apis/`
+4. **Organize by purpose**: Use subdirectories like `databases/` and versioned directories
+5. **Test discovery**: Use `toy-api list` to verify configs are found
 
 ## Examples
 
@@ -177,7 +208,7 @@ Output shows configs from all locations with priority indicators.
 mkdir my_project && cd my_project
 
 # Initialize toy_api
-toy_api init
+toy-api init
 
 # Create API config
 cat > toy_api_config/dev_api.yaml <<EOF
@@ -190,34 +221,80 @@ routes:
 EOF
 
 # Start API
-toy_api start dev_api
+toy-api start dev_api
 ```
 
 ### Integration Testing
 
-```bash
-# Project structure
+Common structure for integration testing with API Box:
+
+```
 integration_tests/
 ├── toy_api_config/
-│   ├── mock_api_v1.yaml
-│   ├── mock_api_v2.yaml
+│   ├── basic.yaml
+│   ├── versioned_remote/
+│   │   ├── 0.1.yaml
+│   │   ├── 0.2.yaml
+│   │   └── 1.2.yaml
 │   └── databases/
-│       └── test_data.yaml
-└── test_suite.py
+│       ├── test_db.yaml
+│       └── versioned_db/
+│           ├── 0.1.yaml
+│           └── 1.2.yaml
+├── api_box_config/
+│   └── ...
+└── tests/
+    └── test_api_box_with_toy_api.py
+```
 
-# Start mocks
-toy_api start mock_api_v1 &
-toy_api start mock_api_v2 --port 4000 &
+Workflow:
+```bash
+# Start all mock APIs in background
+toy-api start --all
 
-# Generate test data
-toy_api table test_data
+# Generate test databases
+toy-api database test_db
+toy-api database versioned_db/1.2
 
 # Run tests
-python test_suite.py
+pytest tests/
+
+# Cleanup
+toy-api stop --all
+```
+
+### Multi-Environment Setup
+
+Different configs for different environments:
+
+```
+my_project/
+├── toy_api_config/          # Development (default)
+│   └── dev_api.yaml
+├── toy_api_config_staging/  # Staging
+│   └── staging_api.yaml
+└── toy_api_config_prod/     # Production
+    └── prod_api.yaml
+```
+
+Usage:
+```bash
+# Development (uses toy_api_config/)
+cd my_project
+toy-api start dev_api
+
+# Staging (use specific directory)
+cd my_project/toy_api_config_staging
+toy-api start staging_api
+
+# Or copy config to toy_api_config/
+cp toy_api_config_staging/staging_api.yaml toy_api_config/
+toy-api start staging_api
 ```
 
 ## See Also
 
 - [API Configuration](API-Configuration) - Configuring API servers
-- [Table Generation Syntax](Table-Generation-Syntax) - Table configuration
+- [Table Generation Syntax](Table-Generation-Syntax) - Database configuration
 - [CLI Reference](CLI-Reference) - Command-line interface
+- [Main README](https://github.com/yourusername/toy_api) - Quick start guide
