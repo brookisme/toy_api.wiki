@@ -194,4 +194,4 @@ Both use the same configuration discovery system and support versioning.
 
 ## License
 
-CC-BY-4.0
+BSD 3-Clause

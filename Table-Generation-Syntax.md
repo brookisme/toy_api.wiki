@@ -29,9 +29,9 @@ Select random values from options or ranges:
 ```yaml
 city: CHOOSE[[NYC, LA, SF]]              # Random city
 age: CHOOSE[[21-89]]                     # Random age 21-89
-tags: CHOOSE[[a, b, c, d]][[2]]         # Exactly 2 tags
-items: CHOOSE[[1-100]][[5]]             # 5 random numbers
-random: CHOOSE[[x, y, z]][[n]]          # 1-3 items (variable count)
+tags: CHOOSE[[a, b, c, d]][2]           # Exactly 2 tags
+items: CHOOSE[[1-100]][5]               # 5 random numbers
+random: CHOOSE[[x, y, z]][n]            # 1-3 items (variable count)
 ```
 
 ## Constants
@@ -85,11 +85,11 @@ Share column values across multiple tables:
 
 ```yaml
 shared:
-  user_id[[10]]: UNIQUE[int]           # 10 unique user IDs
-  region_name: CHOOSE[[East, West]][[1]]  # One region name
+  user_id[10]: UNIQUE[int]             # 10 unique user IDs
+  region_name: CHOOSE[[East, West]][1]  # One region name
 
 tables:
-  users[[10]]:
+  users[10]:
     user_id: [[user_id]]               # Reference shared user_id
     name: NAME
     region: [[region_name]]
@@ -152,16 +152,16 @@ Reference objects with the `object` key:
 ```yaml
 tables:
   # Basic object reference
-  users[[10]]:
+  users[10]:
     object: "my_objects.user"
 
   # Object with field override
-  users_with_region[[10]]:
+  users_with_region[10]:
     object: "my_objects.user"
     user_id: [[shared_user_id]]  # Override to use shared data
 
   # Object with field extension
-  premium_users[[5]]:
+  premium_users[5]:
     object: "my_objects.premium_user"
     referral_code: UNIQUE[str]     # Add new field
     region: LOCATION                # Add another field
@@ -227,7 +227,7 @@ config:
 
 shared:
   user_id[[NB_USERS]]: UNIQUE[int]
-  region_name: CHOOSE[[Atlanta, SF, NYC]][[NB_REGIONS]]
+  region_name: CHOOSE[[Atlanta, SF, NYC]][3]
 
 tables:
   users[[NB_USERS]]:
